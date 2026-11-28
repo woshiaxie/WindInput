@@ -1213,11 +1213,21 @@ impl EngineManager {
     /// 的三态说明。展示类调用方 `unwrap_or_default()` 即可。
     /// 含用户层：同长时系统码优先，用户码只在词库没有该长度的码时才出（见 `TextCodeView::hint_code`）。
     pub fn codetable_reverse_hint(&self, text: &str) -> Option<String> {
-        let primary = self
-            .primary_codetable
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .clone();
+        let primary = {
+            let p = self
+                .primary_codetable
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            p.clone()
+        };
+        // 混输方案的用户 `available` 可能只列了混输方案本身（如 wubi86_pinyin），
+        // 此时 `primary_codetable` 解析为空，但混输的主码表成员是确定的（wubi86）。
+        // `${code_rev}` 的反查必须跟随 `code_source_schema`，否则这类配置下永远空。
+        let primary = if primary.is_empty() {
+            self.code_source_schema()
+        } else {
+            primary
+        };
         if primary.is_empty() {
             return Some(String::new()); // 没有主码表＝确定没有编码可显示，不是「没就绪」
         }

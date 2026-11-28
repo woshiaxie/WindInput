@@ -1906,6 +1906,9 @@ impl Coordinator {
         // 见 `sync_comment_dicts`。
         self.invalidate_aux_code_table(); // 辅助码表各方案不同，切方案必须重挂（见函数注释）
         self.warm_aux_code_sources(); // 新方案的辅助码来源方案后台预热（门卫要求索引已就绪）
+        // 切到混输方案时补建主码表反查索引。`prewarm_indexes` 只在启动 / 配置重载跑；
+        // 不在这里按需对齐的话，`${code_rev}` 在切方案后的第一屏会一直是空的。
+        self.apply_data_needs();
         self.engine_mgr.warm_hot_schema_fields(); // 新方案的按键路径字段先填缓存
         // ── 归位到「能用新方案打字」的状态：无条件，不受任何配置门控 ──────────────
         //

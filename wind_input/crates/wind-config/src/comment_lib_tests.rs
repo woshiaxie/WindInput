@@ -79,6 +79,7 @@ fn system_comments_parses_shipped_file() {
             "code",
             "code_hint",
             "code_rev",
+            "mixed_code",
             "shuangpin",
             "pinyin",
             "chaizi",
@@ -116,7 +117,7 @@ fn shipped_assign_matches_design_table() {
     assert_eq!(cell(&a.by_type, "shuangpin"), (s("none"), None));
     assert_eq!(
         cell(&a.by_type, "mixed"),
-        (s("code_rev"), s("chaizi_pinyin"))
+        (s("mixed_code"), s("chaizi_pinyin"))
     );
     assert_eq!(cell(&a.by_type, "english"), (s("none"), s("en_zh")));
     assert_eq!(cell(&a.mode, "temp_english"), (s("none"), s("en_zh")));
@@ -640,7 +641,7 @@ fn shipped_effective_table_snapshot() {
         ("type:pinyin", D, "none", "type:pinyin"),
         ("type:pinyin", T, "pinyin_en", "global"),
         ("type:shuangpin", T, "pinyin_en", "global"),
-        ("type:mixed", D, "code_rev", "type:mixed"),
+        ("type:mixed", D, "mixed_code", "type:mixed"),
         ("type:mixed", T, "chaizi_pinyin", "type:mixed"),
         ("type:english", D, "none", "type:english"),
         ("type:english", T, "en_zh", "type:english"),

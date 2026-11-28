@@ -30,6 +30,12 @@ text = "${code_hint|code_rev}"
 desc = "码表候选显示剩余编码，拼音候选显示它在码表里的编码"
 
 [[templates]]
+id = "mixed_code"
+name = "混输编码"
+text = "${code_rev|code_hint}"
+desc = "拼音候选显示码表编码，码表候选显示剩余编码"
+
+[[templates]]
 id = "shuangpin"
 name = "双拼编码"
 text = "${code_hint|shuangpin}"
@@ -101,7 +107,7 @@ default_horizontal = "none"
 default_horizontal = "none"
 
 [assign.type.mixed]
-default_horizontal = "code_rev"
+default_horizontal = "mixed_code"
 detail_horizontal = "chaizi_pinyin"
 
 [assign.type.english]

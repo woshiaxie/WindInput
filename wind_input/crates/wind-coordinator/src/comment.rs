@@ -1786,9 +1786,14 @@ impl crate::coordinator::Coordinator {
             "emoji" => self.emoji_comment_of(&c.text).unwrap_or_default(),
             "code_rev" | "code" => {
                 if c.source == CandidateSource::Pinyin {
-                    self.engine_mgr
-                        .codetable_reverse_hint(&c.text)
-                        .unwrap_or_default()
+                    match self.engine_mgr.codetable_reverse_hint(&c.text) {
+                        Some(code) => code,
+                        None => {
+                            // 索引还没建好：补一次后台预热。
+                            self.spawn_index_warm(&self.engine_mgr.primary_codetable_id(), false);
+                            String::new()
+                        }
+                    }
                 } else {
                     String::new()
                 }
@@ -1797,10 +1802,13 @@ impl crate::coordinator::Coordinator {
             "code_rev_all" | "code_all" => {
                 if c.source == CandidateSource::Pinyin {
                     let sid = self.engine_mgr.code_source_schema();
-                    let codes = self
-                        .engine_mgr
-                        .word_codes_display(&sid, &c.text)
-                        .unwrap_or_default();
+                    let codes = match self.engine_mgr.word_codes_display(&sid, &c.text) {
+                        Some(codes) => codes,
+                        None => {
+                            self.spawn_index_warm(&sid, false);
+                            String::new()
+                        }
+                    };
                     return Some(joined_codes(&codes, arg));
                 } else {
                     String::new()
